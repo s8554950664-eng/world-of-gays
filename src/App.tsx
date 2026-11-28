@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   Users, MessageCircle, AlignLeft, ShieldCheck,
-  Heart, MapPin, Lock, LogOut, X, User
+  Heart, MapPin, Lock, LogOut, X, User, Camera
 } from 'lucide-react'
 import { supabase } from './supabase'
 import type { Session } from '@supabase/supabase-js'
@@ -24,7 +24,10 @@ export default function App() {
   const [bio, setBio] = useState('')
   const [city, setCity] = useState('')
   const [country, setCountry] = useState('India')
-
+const [photoFile, setPhotoFile] = useState<File | null>(null)
+const [photoPreview, setPhotoPreview] = useState('')
+const [photoPath, setPhotoPath] = useState('')
+const [photoLoading, setPhotoLoading] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isAdult, setIsAdult] = useState(false)
@@ -78,6 +81,17 @@ export default function App() {
       setBio(data.bio || '')
       setCity(data.city || '')
       setCountry(data.country || 'India')
+      setPhotoPath(data.avatar_url || '')
+
+if (data.avatar_url) {
+  const { data: photoData } = await supabase.storage
+    .from('profile-photos')
+    .createSignedUrl(data.avatar_url, 3600)
+
+  if (photoData?.signedUrl) {
+    setPhotoPreview(photoData.signedUrl)
+  }
+}
     }
   }
 
@@ -172,7 +186,64 @@ export default function App() {
 
     setProfileLoading(false)
   }
+function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
+  const file = e.target.files?.[0]
 
+  if (!file) return
+
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    alert('Please select a JPG, PNG or WebP image.')
+    return
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert('Photo must be smaller than 5 MB.')
+    return
+  }
+
+  setPhotoFile(file)
+  setPhotoPreview(URL.createObjectURL(file))
+}
+  async function uploadProfilePhoto() {
+  if (!session || !photoFile) return
+
+  setPhotoLoading(true)
+  setProfileMessage('')
+
+  try {
+    const extension = photoFile.name.split('.').pop()?.toLowerCase() || 'jpg'
+    const filePath = `${session.user.id}/${Date.now()}.${extension}`
+
+    const { error: uploadError } = await supabase.storage
+      .from('profile-photos')
+      .upload(filePath, photoFile, {
+        upsert: false,
+        contentType: photoFile.type,
+      })
+
+    if (uploadError) throw uploadError
+
+    const { error: updateError } = await supabase
+      .from('profiles')
+      .update({
+        avatar_url: filePath,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', session.user.id)
+
+    if (updateError) throw updateError
+
+    setPhotoPath(filePath)
+    setPhotoFile(null)
+    setProfileMessage('Profile photo uploaded successfully!')
+  } catch (error) {
+    setProfileMessage(
+      error instanceof Error ? error.message : 'Photo upload failed.'
+    )
+  } finally {
+    setPhotoLoading(false)
+  }
+}
   async function handleLogout() {
     await supabase.auth.signOut()
     setDisplayName('')
@@ -283,7 +354,33 @@ export default function App() {
                     <p>Your profile information belongs to your account.</p>
                   </div>
                 </div>
+<div className="photo-section">
+  <div className="photo-preview">
+    {photoPreview ? (
+      <img src={photoPreview} alt="Profile preview" />
+    ) : (
+      <Camera size={32} />
+    )}
+  </div>
 
+  <label className="photo-upload">
+    Choose Profile Photo
+    <input
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      onChange={handlePhotoSelect}
+    />
+  </label>
+
+  <button
+    type="button"
+    className="profile-save"
+    onClick={uploadProfilePhoto}
+    disabled={!photoFile || photoLoading}
+  >
+    {photoLoading ? 'Uploading...' : 'Upload Photo'}
+  </button>
+</div>
                 <label>Display name</label>
                 <input value={displayName}
                   onChange={e => setDisplayName(e.target.value)}
