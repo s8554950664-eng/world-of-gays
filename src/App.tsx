@@ -7,9 +7,17 @@ import {
 import { supabase } from './supabase'
 import type { Session } from '@supabase/supabase-js'
 
-type Tab = 'users' | 'feed' | 'chat'
+type Tab = 'users' | 'profile' | 'feed' | 'chat'
 type AuthMode = 'signup' | 'login'
-
+type Member = {
+  id: string
+  display_name: string | null
+  username: string | null
+  bio: string | null
+  city: string | null
+  country: string | null
+  avatar_url: string | null
+}
 export default function App() {
   const [tab, setTab] = useState<Tab>('users')
   const [session, setSession] = useState<Session | null>(null)
@@ -38,7 +46,9 @@ const [photoLoading, setPhotoLoading] = useState(false)
   const [message, setMessage] = useState('')
   const [profileMessage, setProfileMessage] = useState('')
   const [post, setPost] = useState('')
-
+const [members, setMembers] = useState<Member[]>([])
+const [membersLoading, setMembersLoading] = useState(false)
+const [membersMessage, setMembersMessage] = useState('')
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
@@ -96,9 +106,38 @@ if (data.avatar_url) {
 }
     }
   }
+async function loadMembers() {
+  if (!session) return
 
-  const nav = [
+  setMembersLoading(true)
+  setMembersMessage('')
+
+  try {
+    const { data, error } = await supabase.rpc('discover_members')
+
+    if (error) throw error
+
+    setMembers(data || [])
+
+    if (!data || data.length === 0) {
+      setMembersMessage('No members found yet. Be the first to invite someone!')
+    }
+  } catch (error) {
+    setMembersMessage(
+      error instanceof Error ? error.message : 'Unable to load members.'
+    )
+  } finally {
+    setMembersLoading(false)
+  }
+}
+  useEffect(() => {
+  if (session && tab === 'users') {
+    loadMembers()
+  }
+}, [session, tab])
+ const nav = [
     { id: 'users' as Tab, label: 'Members', icon: Users },
+    { id: 'profile' as Tab, label: 'My Profile', icon: User },
     { id: 'feed' as Tab, label: 'Feed', icon: AlignLeft },
     { id: 'chat' as Tab, label: 'Chat', icon: MessageCircle },
   ]
@@ -347,7 +386,7 @@ function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
             ))}
           </div>
 
-          {tab === 'users' && (
+          {tab === 'profile' && (
             session ? (
               <form className="profile-form" onSubmit={saveProfile}>
                 <div className="profile-title">
@@ -475,7 +514,58 @@ function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
               </div>
             )
           )}
+{tab === 'users' && (
+  <div className="members-section">
 
+    {!session ? (
+      <div className="empty-state">
+        <Users size={32} />
+        <h3>Discover new connections</h3>
+        <p>Log in to explore member profiles.</p>
+      </div>
+    ) : membersLoading ? (
+      <div className="empty-state">
+        <p>Loading members...</p>
+      </div>
+    ) : members.length > 0 ? (
+      <div className="members-grid">
+        {members.map(member => (
+          <div className="member-card" key={member.id}>
+            <div className="member-avatar">
+              <User size={32} />
+            </div>
+
+            <h3>{member.display_name || 'Member'}</h3>
+
+            {member.username && (
+              <p>@{member.username}</p>
+            )}
+
+            {member.bio && (
+              <p>{member.bio}</p>
+            )}
+
+            {(member.city || member.country) && (
+              <p>
+                <MapPin size={14} />
+                {[member.city, member.country]
+                  .filter(Boolean)
+                  .join(', ')}
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    ) : (
+      <div className="empty-state">
+        <Users size={32} />
+        <h3>No members found yet</h3>
+        <p>{membersMessage || 'Be the first to invite someone!'}</p>
+      </div>
+    )}
+
+  </div>
+)}
           {tab === 'feed' && (
             <div className="feed-box">
               <label htmlFor="post">Share a text update</label>
