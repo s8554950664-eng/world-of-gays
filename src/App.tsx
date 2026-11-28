@@ -24,6 +24,7 @@ export default function App() {
   const [bio, setBio] = useState('')
   const [city, setCity] = useState('')
   const [country, setCountry] = useState('India')
+  const [isDiscoverable, setIsDiscoverable] = useState(false)
 const [photoFile, setPhotoFile] = useState<File | null>(null)
 const [photoPreview, setPhotoPreview] = useState('')
 const [photoPath, setPhotoPath] = useState('')
@@ -81,6 +82,7 @@ const [photoLoading, setPhotoLoading] = useState(false)
       setBio(data.bio || '')
       setCity(data.city || '')
       setCountry(data.country || 'India')
+      setIsDiscoverable(data.is_discoverable ?? false)
       setPhotoPath(data.avatar_url || '')
 
 if (data.avatar_url) {
@@ -174,6 +176,7 @@ if (data.avatar_url) {
         bio,
         city,
         country,
+        is_discoverable: isDiscoverable,
         updated_at: new Date().toISOString(),
       })
       .eq('id', session.user.id)
