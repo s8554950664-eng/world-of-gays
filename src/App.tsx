@@ -437,7 +437,18 @@ function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
                 <input value={country}
                   onChange={e => setCountry(e.target.value)}
                   placeholder="Your country" required />
+<label className="visibility-toggle">
+  <input
+    type="checkbox"
+    checked={isDiscoverable}
+    onChange={e => setIsDiscoverable(e.target.checked)}
+  />
+  Show my profile in Member Discovery
+</label>
 
+<p className="visibility-help">
+  Other members can discover your profile only when this is enabled.
+</p>
                 <button className="primary-button profile-save"
                   type="submit" disabled={profileLoading}>
                   {profileLoading ? 'Saving...' : 'Save profile'}
