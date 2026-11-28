@@ -66,3 +66,50 @@
   font-size: 13px;
   color: #aaa;
 }
+.members-section {
+  margin-top: 24px;
+}
+
+.members-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.member-card {
+  padding: 24px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.member-card:hover {
+  transform: translateY(-4px);
+  border-color: #d946ef;
+}
+
+.member-avatar {
+  width: 85px;
+  height: 85px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(217, 70, 239, 0.15);
+  color: #f0abfc;
+}
+
+.member-card h3 {
+  margin: 8px 0;
+  color: #fff;
+}
+
+.member-card p {
+  color: #aaa;
+  font-size: 14px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
