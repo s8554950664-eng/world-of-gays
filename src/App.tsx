@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
-  Users, MessageCircle, AlignLeft, ShieldCheck,
-  Heart, MapPin, Lock, LogOut, X, User, Camera
+ Users, MessageCircle, AlignLeft, ShieldCheck,
+Heart, MapPin, Lock, LogOut, X, User, Camera,
+Eye, EyeOff
 } from 'lucide-react'
 import { supabase } from './supabase'
 import type { Session } from '@supabase/supabase-js'
@@ -39,8 +40,9 @@ const [photoPath, setPhotoPath] = useState('')
 const [photoLoading, setPhotoLoading] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [isAdult, setIsAdult] = useState(false)
-
+const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [profileLoading, setProfileLoading] = useState(false)
   const [message, setMessage] = useState('')
@@ -643,9 +645,24 @@ function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
               <input type="email" placeholder="Email address"
                 value={email} onChange={e => setEmail(e.target.value)} required />
 
-              <input type="password" placeholder="Password (minimum 6 characters)"
-                value={password} onChange={e => setPassword(e.target.value)}
-                minLength={6} required />
+             <div className="password-field">
+  <input
+    type={showPassword ? 'text' : 'password'}
+    placeholder="Password (minimum 6 characters)"
+    value={password}
+    onChange={e => setPassword(e.target.value)}
+    minLength={6}
+    required
+  />
+  <button
+    type="button"
+    className="password-toggle"
+    onClick={() => setShowPassword(!showPassword)}
+    aria-label={showPassword ? 'Hide password' : 'Show password'}
+  >
+    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+  </button>
+</div>
 
               {authMode === 'signup' && (
                 <label className="auth-age">
