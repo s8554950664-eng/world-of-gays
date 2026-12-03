@@ -306,7 +306,7 @@ function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
       <header className="topbar">
         <a className="brand" href="#">
           <span className="brand-mark">W</span>
-          <span>WORLD <b>OF BOYS</b></span>
+          <span>WORLD <b>OF GAYS</b></span>
         </a>
 
         <nav className="desktop-nav">
@@ -511,7 +511,7 @@ function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
                 <p>Create an account or log in to create your member profile.</p>
                 <button className="primary-button"
                   onClick={() => { setAuthMode('signup'); setShowAuth(true) }}>
-                  Join World of Boys
+                  Join World of GAYS
                 </button>
               </div>
             )
@@ -610,7 +610,7 @@ function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
       </main>
 
       <footer>
-        <span>© {new Date().getFullYear()} World of Boys</span>
+        <span>© {new Date().getFullYear()} World of GAYS</span>
         <span>Built around respect, privacy and choice.</span>
       </footer>
 
