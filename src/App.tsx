@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
  Users, MessageCircle, AlignLeft, ShieldCheck,
-Heart, MapPin, Lock, LogOut, X, User, Camera, Eye, EyeOff,
-Eye, EyeOff
+Heart, MapPin, Lock, LogOut, X, User, Camera, Eye, EyeOff
 } from 'lucide-react'
 import { supabase } from './supabase'
 import type { Session } from '@supabase/supabase-js'
